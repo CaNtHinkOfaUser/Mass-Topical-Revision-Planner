@@ -418,6 +418,76 @@
   #subjectsModal .plan-footer{ border-top:1px solid var(--line); margin-top:8px;}
   #subjectsModal .plan-footer button{ background:var(--ink); color:#fff; border-color:var(--ink); }
 
+  .optimizer-btn{
+    font-family:'Space Grotesk', sans-serif; font-size:13px; font-weight:600;
+    background:var(--ink); border:1.5px solid var(--ink); color:#fff;
+    border-radius:20px; padding:8px 16px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px;
+    margin-bottom:20px; margin-left:10px;
+  }
+  .optimizer-btn:hover{ background:var(--accent); border-color:var(--accent); }
+  .optimizer-btn #optCount{ color:#e8c9b4; font-family:'JetBrains Mono',monospace; font-size:11px; }
+
+  .optimizer-modal{
+    position:fixed; top:50%; left:50%; transform:translate(-50%, -48%) scale(.97);
+    width:min(620px, 94vw); max-height:86vh; background:var(--card);
+    border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.25);
+    z-index:75; display:flex; flex-direction:column;
+    opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+  }
+  .optimizer-modal.open{ opacity:1; pointer-events:auto; transform:translate(-50%, -50%) scale(1); }
+  .optimizer-modal header{ padding:18px 20px 8px; display:flex; justify-content:space-between; align-items:center; }
+  .optimizer-modal header h3{ margin:0; font-family:'Fraunces', serif; font-size:20px; }
+  .optimizer-modal header button{ background:none; border:none; font-size:22px; cursor:pointer; color:var(--muted); line-height:1; }
+  .optimizer-hint{ margin:0 20px 12px; font-size:12.5px; color:var(--muted); line-height:1.45; }
+  .optimizer-tabs{ display:flex; gap:8px; margin:0 20px 12px; }
+  .optimizer-tabs button{
+    font-family:'JetBrains Mono', monospace; font-size:11px; background:var(--paper);
+    border:1px solid var(--line); border-radius:6px; padding:5px 10px; cursor:pointer; color:var(--ink);
+  }
+  .optimizer-tabs button.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .opt-count-strip{
+    margin:0 20px 12px; font-family:'JetBrains Mono', monospace; font-size:12px;
+    display:flex; align-items:center; gap:8px; color:var(--muted);
+  }
+  .opt-count-strip b{ color:var(--ink); font-size:14px; }
+  .opt-count-strip.over{ color:var(--accent); }
+  .optimizer-body{ overflow-y:auto; padding:0 20px; flex:1; }
+  .opt-subject-group{ margin-bottom:14px; }
+  .opt-subject-group h4{
+    font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted);
+    margin:0 0 6px; padding-bottom:4px; border-bottom:1px solid var(--line);
+  }
+  .opt-lesson-row{
+    display:flex; align-items:flex-start; gap:10px; padding:7px 4px;
+    border-bottom:1px solid var(--line); cursor:pointer;
+  }
+  .opt-lesson-row:last-child{ border-bottom:none; }
+  .opt-lesson-row input{ width:17px; height:17px; accent-color:var(--good); cursor:pointer; margin-top:2px; flex:0 0 auto; }
+  .opt-lesson-row .txt{ flex:1; }
+  .opt-lesson-row .lname{ font-size:13.5px; font-weight:600; margin:0; }
+  .opt-lesson-row .ldesc{ font-size:12px; color:var(--muted); margin:2px 0 0; line-height:1.35; }
+  .opt-lesson-row .occn{ font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--muted); white-space:nowrap; align-self:center; }
+  .optimizer-modal .plan-footer{ border-top:1px solid var(--line); margin-top:8px; gap:8px; }
+  .optimizer-modal .plan-footer button{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .optimizer-modal .plan-footer button.secondary{ background:var(--paper); color:var(--ink); border-color:var(--line); }
+  .opt-results{ padding:4px 2px 8px; }
+  .opt-result-summary{
+    font-family:'JetBrains Mono', monospace; font-size:12.5px; background:var(--paper);
+    border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:12px;
+  }
+  .opt-result-summary b{ color:var(--good); }
+  .opt-result-summary b.bad{ color:var(--accent); }
+  .opt-result-row{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:8px 4px; border-bottom:1px solid var(--line); font-size:13px;
+  }
+  .opt-result-row:last-child{ border-bottom:none; }
+  .opt-result-row .lbl2{ font-weight:600; }
+  .opt-result-row .when{ font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--good); white-space:nowrap; }
+  .opt-result-row.unfit .when{ color:var(--accent); }
+  .opt-result-row.unfit .when::before{ content:'✕ unscheduled — '; }
+
   @media (max-width:600px){ .plan-panel{width:100vw;} }
 </style>
 </head>
@@ -433,6 +503,7 @@
   </header>
 
   <button class="subjects-btn" id="subjectsBtn">⚙ My Subjects <span id="subjectsCount"></span></button>
+  <button class="optimizer-btn" id="optimizerBtn">🧮 Auto-Plan <span id="optCount"></span></button>
 
   <div class="progress-strip">
     <div class="count"><b id="pickedCount">0</b> / <span id="totalCount">0</span> sessions planned</div>
@@ -496,6 +567,25 @@
   <div class="subjects-list" id="subjectsList"></div>
   <div class="plan-footer">
     <button id="doneSubjects">Done</button>
+  </div>
+</div>
+
+<div class="backdrop" id="optimizerBackdrop"></div>
+<div class="optimizer-modal" id="optimizerModal">
+  <header>
+    <h3>Auto-Plan</h3>
+    <button id="closeOptimizer">&times;</button>
+  </header>
+  <p class="optimizer-hint" id="optimizerHint">Tick the lessons you want to take (each one runs 2–4 times at different slots). The solver finds the single best combination of timings that fits as many of them into the fortnight as possible, with zero clashes.</p>
+  <div class="optimizer-tabs" id="optimizerTabs">
+    <button id="optPickTab" class="active">1 · Pick lessons</button>
+    <button id="optResultTab">2 · Best schedule</button>
+  </div>
+  <div class="opt-count-strip" id="optCountStrip"><b id="optPickedCount">0</b> lessons selected <span id="optOverNote"></span></div>
+  <div class="optimizer-body" id="optimizerBody"></div>
+  <div class="plan-footer">
+    <button class="secondary" id="optClearPicks">Clear picks</button>
+    <button id="optRun">Find best schedule →</button>
   </div>
 </div>
 
@@ -747,12 +837,235 @@ SCHEDULE.forEach(day => {
   day.sessions.forEach(session => {
     session.options.forEach(opt => {
       if (!LESSON_INDEX[opt.uid]){
-        LESSON_INDEX[opt.uid] = { uid: opt.uid, subject: opt.subject, title: opt.title.trim(), desc: opt.desc, occurrences: [] };
+        LESSON_INDEX[opt.uid] = { uid: opt.uid, subject: opt.subject, lessonNum: opt.lessonNum, title: opt.title.trim(), desc: opt.desc, occurrences: [] };
       }
       LESSON_INDEX[opt.uid].occurrences.push({ date: day.date, time: session.time });
     });
   });
 });
+
+// ---------------------------------------------------------------------------
+// Auto-Plan optimizer
+//
+// The scheduling problem: the person picks a set of desired lessons (uids).
+// Each lesson runs 2-4 times at different (date, time) slots. Each slot can
+// hold only one lesson (one pick per session). We want to choose one slot per
+// desired lesson so that as many desired lessons as possible get a clash-free
+// slot. This is exactly maximum bipartite matching between {desired lessons}
+// and {session slots}, solved exactly (not heuristically) with Kuhn's
+// augmenting-path algorithm, so the result is provably the best possible
+// count of lessons that can simultaneously be scheduled.
+// ---------------------------------------------------------------------------
+
+let optDesired = new Set();
+let optTab = 'pick';
+let lastOptResult = null; // { matched: Map(uid -> {date,time}), unmatched: [uid,...] }
+
+function findMaxSchedule(uids){
+  // adjacency: uid -> [slotKey,...]
+  const adjacency = {};
+  uids.forEach(uid => {
+    const lesson = LESSON_INDEX[uid];
+    adjacency[uid] = lesson ? lesson.occurrences.map(o => o.date + '|' + o.time) : [];
+  });
+
+  const matchRight = {}; // slotKey -> uid
+
+  function tryKuhn(u, visited){
+    for (const v of adjacency[u]){
+      if (visited.has(v)) continue;
+      visited.add(v);
+      if (!(v in matchRight) || tryKuhn(matchRight[v], visited)){
+        matchRight[v] = u;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Augment in order of fewest available slots first — doesn't change the
+  // guaranteed-maximum result (Kuhn's algorithm finds the true maximum
+  // regardless of order) but tends to produce tidier, more intuitive picks.
+  const ordered = [...uids].sort((a,b) => (adjacency[a]?.length||0) - (adjacency[b]?.length||0));
+  ordered.forEach(u => tryKuhn(u, new Set()));
+
+  const matched = new Map();
+  Object.keys(matchRight).forEach(slotKey => {
+    const uid = matchRight[slotKey];
+    const [date, time] = slotKey.split('|');
+    matched.set(uid, {date, time});
+  });
+  const unmatched = uids.filter(uid => !matched.has(uid));
+  return { matched, unmatched };
+}
+
+function renderOptCount(){
+  const n = optDesired.size;
+  document.getElementById('optPickedCount').textContent = n;
+  document.getElementById('optCount').textContent = n ? n : '';
+  const strip = document.getElementById('optCountStrip');
+  const note = document.getElementById('optOverNote');
+  if (n > 28){
+    strip.classList.add('over');
+    note.textContent = `(that's ${n - 28} more than a typical 28-lesson load — still fine to try)`;
+  } else {
+    strip.classList.remove('over');
+    note.textContent = '';
+  }
+}
+
+function renderOptimizerPickList(){
+  const body = document.getElementById('optimizerBody');
+  body.innerHTML = '';
+  SUBJECT_ORDER.forEach(code => {
+    const lessons = Object.values(LESSON_INDEX)
+      .filter(l => l.subject === code)
+      .sort((a,b) => (parseInt(a.lessonNum||0,10) - parseInt(b.lessonNum||0,10)) || a.title.localeCompare(b.title));
+    if (lessons.length === 0) return;
+
+    const group = document.createElement('div');
+    group.className = 'opt-subject-group';
+    const h4 = document.createElement('h4');
+    h4.textContent = SUBJECT_LABEL[code] || code;
+    group.appendChild(h4);
+
+    lessons.forEach(lesson => {
+      const row = document.createElement('label');
+      row.className = 'opt-lesson-row';
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = optDesired.has(lesson.uid);
+      cb.addEventListener('change', () => {
+        if (cb.checked) optDesired.add(lesson.uid);
+        else optDesired.delete(lesson.uid);
+        renderOptCount();
+      });
+
+      const txt = document.createElement('div');
+      txt.className = 'txt';
+      const lname = document.createElement('p');
+      lname.className = 'lname';
+      lname.textContent = lesson.title;
+      const ldesc = document.createElement('p');
+      ldesc.className = 'ldesc';
+      ldesc.textContent = lesson.desc;
+      txt.appendChild(lname);
+      txt.appendChild(ldesc);
+
+      const occn = document.createElement('span');
+      occn.className = 'occn';
+      occn.textContent = `${lesson.occurrences.length} run${lesson.occurrences.length===1?'':'s'}`;
+
+      row.appendChild(cb);
+      row.appendChild(txt);
+      row.appendChild(occn);
+      group.appendChild(row);
+    });
+
+    body.appendChild(group);
+  });
+}
+
+function renderOptimizerResults(){
+  const body = document.getElementById('optimizerBody');
+  body.innerHTML = '';
+  if (!lastOptResult){ return; }
+
+  const { matched, unmatched } = lastOptResult;
+  const wrap = document.createElement('div');
+  wrap.className = 'opt-results';
+
+  const summary = document.createElement('div');
+  summary.className = 'opt-result-summary';
+  summary.innerHTML = unmatched.length === 0
+    ? `<b>${matched.size} / ${matched.size}</b> lessons scheduled with zero clashes — every pick fits.`
+    : `<b>${matched.size} / ${matched.size + unmatched.length}</b> lessons scheduled. <b class="bad">${unmatched.length}</b> couldn't fit anywhere without a clash — their runs all collided with a higher-priority pick.`;
+  wrap.appendChild(summary);
+
+  const ordered = [...optDesired].sort((a,b) => {
+    const la = LESSON_INDEX[a], lb = LESSON_INDEX[b];
+    return SUBJECT_ORDER.indexOf(la.subject) - SUBJECT_ORDER.indexOf(lb.subject) || la.title.localeCompare(lb.title);
+  });
+
+  ordered.forEach(uid => {
+    const lesson = LESSON_INDEX[uid];
+    const row = document.createElement('div');
+    const slot = matched.get(uid);
+    row.className = 'opt-result-row' + (slot ? '' : ' unfit');
+    const lbl = document.createElement('div');
+    lbl.className = 'lbl2';
+    lbl.textContent = `${lesson.title} — ${lesson.desc}`;
+    const when = document.createElement('div');
+    when.className = 'when';
+    when.textContent = slot ? `${fmtDate(slot.date)} · ${slot.time.replace(/\s*-\s*/,'–')}` : '';
+    row.appendChild(lbl);
+    row.appendChild(when);
+    wrap.appendChild(row);
+  });
+
+  body.appendChild(wrap);
+}
+
+function switchOptTab(tab){
+  optTab = tab;
+  document.getElementById('optPickTab').classList.toggle('active', tab === 'pick');
+  document.getElementById('optResultTab').classList.toggle('active', tab === 'result');
+  document.getElementById('optCountStrip').style.display = tab === 'pick' ? 'flex' : 'none';
+  document.getElementById('optimizerHint').style.display = tab === 'pick' ? '' : 'none';
+  const runBtn = document.getElementById('optRun');
+  const clearBtn = document.getElementById('optClearPicks');
+  if (tab === 'pick'){
+    renderOptimizerPickList();
+    runBtn.textContent = 'Find best schedule →';
+    runBtn.onclick = handleOptRun;
+    clearBtn.textContent = 'Clear picks';
+    clearBtn.style.display = '';
+    clearBtn.onclick = () => { optDesired = new Set(); renderOptimizerPickList(); renderOptCount(); };
+  } else {
+    renderOptimizerResults();
+    runBtn.textContent = 'Apply to My Plan';
+    runBtn.onclick = handleOptApply;
+    clearBtn.textContent = '← Back to picks';
+    clearBtn.style.display = '';
+    clearBtn.onclick = () => switchOptTab('pick');
+  }
+}
+
+function handleOptRun(){
+  if (optDesired.size === 0) return;
+  lastOptResult = findMaxSchedule([...optDesired]);
+  switchOptTab('result');
+}
+
+function handleOptApply(){
+  if (!lastOptResult) return;
+  lastOptResult.matched.forEach((slot, uid) => {
+    const lesson = LESSON_INDEX[uid];
+    selected[uid] = { date: slot.date, time: slot.time, title: lesson.title, desc: lesson.desc, subject: lesson.subject, uid };
+  });
+  saveSelections();
+  render();
+  closeOptimizerModal();
+}
+
+const optimizerModal = document.getElementById('optimizerModal');
+const optimizerBackdrop = document.getElementById('optimizerBackdrop');
+function openOptimizerModal(){
+  switchOptTab('pick');
+  renderOptCount();
+  optimizerModal.classList.add('open');
+  optimizerBackdrop.classList.add('show');
+}
+function closeOptimizerModal(){
+  optimizerModal.classList.remove('open');
+  optimizerBackdrop.classList.remove('show');
+}
+document.getElementById('optimizerBtn').addEventListener('click', openOptimizerModal);
+document.getElementById('closeOptimizer').addEventListener('click', closeOptimizerModal);
+document.getElementById('optPickTab').addEventListener('click', () => switchOptTab('pick'));
+document.getElementById('optResultTab').addEventListener('click', () => { if (lastOptResult) switchOptTab('result'); });
+optimizerBackdrop.addEventListener('click', closeOptimizerModal);
 
 function matchesQuery(lesson, query){
   if (!query) return true;
