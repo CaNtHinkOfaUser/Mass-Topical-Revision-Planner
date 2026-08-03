@@ -428,6 +428,75 @@
   .optimizer-btn:hover{ background:var(--accent); border-color:var(--accent); }
   .optimizer-btn #optCount{ color:#e8c9b4; font-family:'JetBrains Mono',monospace; font-size:11px; }
 
+  .plans-btn{
+    font-family:'Space Grotesk', sans-serif; font-size:13px; font-weight:600;
+    background:var(--paper); border:1.5px solid var(--line); color:var(--ink);
+    border-radius:20px; padding:8px 16px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px;
+    margin-bottom:20px; margin-left:10px;
+  }
+  .plans-btn:hover{ border-color:var(--ink); }
+
+  .plans-modal{
+    position:fixed; top:50%; left:50%; transform:translate(-50%, -48%) scale(.97);
+    width:min(520px, 94vw); max-height:82vh; background:var(--card);
+    border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.25);
+    z-index:75; display:flex; flex-direction:column;
+    opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
+  }
+  .plans-modal.open{ opacity:1; pointer-events:auto; transform:translate(-50%, -50%) scale(1); }
+  .plans-modal header{ padding:18px 20px 8px; display:flex; justify-content:space-between; align-items:center; }
+  .plans-modal header h3{ margin:0; font-family:'Fraunces', serif; font-size:20px; }
+  .plans-modal header button{ background:none; border:none; font-size:22px; cursor:pointer; color:var(--muted); line-height:1; }
+  .plans-save-row{ display:flex; gap:8px; margin:0 20px 14px; }
+  .plans-save-row input{
+    flex:1; font-family:'Space Grotesk', sans-serif; font-size:13.5px;
+    border:1.5px solid var(--line); border-radius:8px; padding:9px 12px; background:var(--paper); color:var(--ink);
+  }
+  .plans-save-row input:focus{ outline:none; border-color:var(--ink); }
+  .plans-save-row button{
+    font-family:'Space Grotesk', sans-serif; font-size:13px; font-weight:600;
+    background:var(--ink); color:#fff; border:1.5px solid var(--ink);
+    border-radius:8px; padding:0 16px; cursor:pointer; white-space:nowrap;
+  }
+  .plans-list{ overflow-y:auto; padding:0 20px 16px; flex:1; }
+  .plans-empty{ color:var(--muted); font-size:13px; text-align:center; padding:30px 10px; }
+  .plan-row{
+    display:flex; align-items:center; gap:10px; padding:10px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .plan-row:last-child{ border-bottom:none; }
+  .plan-row .txt{ flex:1; min-width:0; }
+  .plan-row .pname{ font-size:13.5px; font-weight:600; margin:0; }
+  .plan-row .pmeta{ font-size:11.5px; color:var(--muted); margin:2px 0 0; font-family:'JetBrains Mono', monospace; }
+  .plan-row .pbtn{
+    font-family:'JetBrains Mono', monospace; font-size:11px; background:var(--paper);
+    border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; color:var(--ink); white-space:nowrap;
+  }
+  .plan-row .pbtn.primary{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .plan-row .pbtn.danger{ color:var(--accent); border-color:var(--accent); }
+
+  .opt-combo-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin:0 20px 10px; font-family:'JetBrains Mono', monospace; font-size:12.5px;
+  }
+  .opt-combo-nav .navbtns{ display:flex; gap:6px; }
+  .opt-combo-nav button{
+    background:var(--paper); border:1px solid var(--line); border-radius:6px;
+    padding:5px 11px; cursor:pointer; color:var(--ink); font-family:'JetBrains Mono', monospace; font-size:12px;
+  }
+  .opt-combo-nav button:disabled{ opacity:.35; cursor:default; }
+  .opt-combo-note{ margin:0 20px 10px; font-size:11.5px; color:var(--muted); line-height:1.4; }
+
+  .toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(16px);
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:10px;
+    font-family:'Space Grotesk', sans-serif; font-size:13px; opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease; z-index:100; max-width:90vw;
+    box-shadow:0 8px 24px rgba(0,0,0,.2);
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
   .optimizer-modal{
     position:fixed; top:50%; left:50%; transform:translate(-50%, -48%) scale(.97);
     width:min(620px, 94vw); max-height:86vh; background:var(--card);
@@ -504,6 +573,7 @@
 
   <button class="subjects-btn" id="subjectsBtn">⚙ My Subjects <span id="subjectsCount"></span></button>
   <button class="optimizer-btn" id="optimizerBtn">🧮 Auto-Plan <span id="optCount"></span></button>
+  <button class="plans-btn" id="plansBtn">💾 Saved Plans</button>
 
   <div class="progress-strip">
     <div class="count"><b id="pickedCount">0</b> / <span id="totalCount">0</span> sessions planned</div>
@@ -576,18 +646,41 @@
     <h3>Auto-Plan</h3>
     <button id="closeOptimizer">&times;</button>
   </header>
-  <p class="optimizer-hint" id="optimizerHint">Tick the lessons you want to take (each one runs 2–4 times at different slots). The solver finds the single best combination of timings that fits as many of them into the fortnight as possible, with zero clashes.</p>
+  <p class="optimizer-hint" id="optimizerHint">Tick the lessons you want to take (each one runs 2–4 times at different slots). The solver finds every equally-best combination of timings that fits as many of them into the fortnight as possible, so you can browse and pick the one you like.</p>
   <div class="optimizer-tabs" id="optimizerTabs">
     <button id="optPickTab" class="active">1 · Pick lessons</button>
-    <button id="optResultTab">2 · Best schedule</button>
+    <button id="optResultTab">2 · Best schedules</button>
   </div>
   <div class="opt-count-strip" id="optCountStrip"><b id="optPickedCount">0</b> lessons selected <span id="optOverNote"></span></div>
+  <div class="opt-combo-nav" id="optComboNav" style="display:none;">
+    <span id="optComboLabel">Combination 1 of 1</span>
+    <div class="navbtns">
+      <button id="optComboPrev">← Prev</button>
+      <button id="optComboNext">Next →</button>
+    </div>
+  </div>
+  <p class="opt-combo-note" id="optComboNote"></p>
   <div class="optimizer-body" id="optimizerBody"></div>
   <div class="plan-footer">
     <button class="secondary" id="optClearPicks">Clear picks</button>
-    <button id="optRun">Find best schedule →</button>
+    <button id="optRun">Find best schedules →</button>
   </div>
 </div>
+
+<div class="backdrop" id="plansBackdrop"></div>
+<div class="plans-modal" id="plansModal">
+  <header>
+    <h3>Saved Plans</h3>
+    <button id="closePlans">&times;</button>
+  </header>
+  <div class="plans-save-row">
+    <input type="text" id="planNameInput" placeholder="Name this plan (e.g. Draft A)" maxlength="60">
+    <button id="planSaveBtn">Save current</button>
+  </div>
+  <div class="plans-list" id="plansList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
 const SCHEDULE = [{"date":"2026-08-03","day":"Even Mon","sessions":[{"time":"0900 - 1000","options":[{"raw":"EL Lesson 4\nComprehension Summary Writing Skills","subject":"EL","lessonNum":"4","title":"EL Lesson 4","desc":"Comprehension Summary Writing Skills","uid":"el|4"},{"raw":"Math Lesson 1\nVectors","subject":"Math","lessonNum":"1","title":"Math Lesson 1","desc":"Vectors","uid":"math|1"},{"raw":"AMath Lesson 1\nBinomial Expansions","subject":"AMath","lessonNum":"1","title":"AMath Lesson 1","desc":"Binomial Expansions","uid":"amath|1"},{"raw":"Phy Lesson 3\nPractical Skills","subject":"Phy","lessonNum":"3","title":"Phy Lesson 3","desc":"Practical Skills","uid":"phy|3"},{"raw":"Chem Lesson 6\nAir, Ammonia, Kinetic Particle Theory","subject":"Chem","lessonNum":"6","title":"Chem Lesson 6","desc":"Air, Ammonia, Kinetic Particle Theory","uid":"chem|6"},{"raw":"Hum (Geog) Lesson 1\nGeography in Everyday Life","subject":"Hum (Geog)","lessonNum":"1","title":"Hum (Geog) Lesson 1","desc":"Geography in Everyday Life","uid":"hum (geog)|1"}]},{"time":"1040 - 1220","options":[{"raw":"EL Lesson 1\nContinuous Writing: Expository/ Argumentative","subject":"EL","lessonNum":"1","title":"EL Lesson 1","desc":"Continuous Writing: Expository/ Argumentative","uid":"el|1"},{"raw":"Hum (Geog) Lesson 2\nTourism (Essay and DRQ)","subject":"Hum (Geog)","lessonNum":"2","title":"Hum (Geog) Lesson 2","desc":"Tourism (Essay and DRQ)","uid":"hum (geog)|2"},{"raw":"Hum (Hist) Lesson 2\nReliability, Utility and Surprise Source Based Skills","subject":"Hum (Hist)","lessonNum":"2","title":"Hum (Hist) Lesson 2","desc":"Reliability, Utility and Surprise Source Based Skills","uid":"hum (hist)|2"},{"raw":"Hum (SS) Lesson 1\nSBQ HLA + Hybrid","subject":"Hum (SS)","lessonNum":"1","title":"Hum (SS) Lesson 1","desc":"SBQ HLA + Hybrid","uid":"hum (ss)|1"},{"raw":"Chem Lesson 2\nOrganic Chemistry","subject":"Chem","lessonNum":"2","title":"Chem Lesson 2","desc":"Organic Chemistry","uid":"chem|2"},{"raw":"Phy Lesson 1\nElectromagnetism and Electromagnetic Induction","subject":"Phy","lessonNum":"1","title":"Phy Lesson 1","desc":"Electromagnetism and Electromagnetic Induction","uid":"phy|1"},{"raw":"Math Lesson 3 \nProperties of Circles","subject":"Math","lessonNum":"3","title":"Math Lesson 3","desc":"Properties of Circles","uid":"math|3"}]},{"time":"1220 - 1400","options":[{"raw":"Hum (SS) Lesson 2\nSBQ Comparison / CR","subject":"Hum (SS)","lessonNum":"2","title":"Hum (SS) Lesson 2","desc":"SBQ Comparison / CR","uid":"hum (ss)|2"},{"raw":"DS Lesson 1\nUnit 1 - Nature of Design and\nUnit 2 - Visual Communication Design","subject":"DS","lessonNum":"1","title":"DS Lesson 1","desc":"Unit 1 - Nature of Design and Unit 2 - Visual Communication Design","uid":"ds|1"},{"raw":"COMP Lesson 1\nPython Programming","subject":"COMP","lessonNum":"1","title":"COMP Lesson 1","desc":"Python Programming","uid":"comp|1"},{"raw":"Chem Lesson 3\nAcids, Bases, Salts","subject":"Chem","lessonNum":"3","title":"Chem Lesson 3","desc":"Acids, Bases, Salts","uid":"chem|3"},{"raw":"Phy Lesson 2\nRadioactivity and D.C. Circuits","subject":"Phy","lessonNum":"2","title":"Phy Lesson 2","desc":"Radioactivity and D.C. Circuits","uid":"phy|2"},{"raw":"Bio Lesson 1\nTransport in Humans","subject":"Bio","lessonNum":"1","title":"Bio Lesson 1","desc":"Transport in Humans","uid":"bio|1"},{"raw":"AMath Lesson 3 \nTrigonometric Functions, Identities and Equations (Trigonometric Graphs, R Formulae, Using Trigonometric Functions as Models)","subject":"AMath","lessonNum":"3","title":"AMath Lesson 3","desc":"Trigonometric Functions, Identities and Equations (Trigonometric Graphs, R Formulae, Using Trigonometric Functions as Models)","uid":"amath|3"}]}]},{"date":"2026-08-04","day":"Even Tue","sessions":[{"time":"0800 - 0900","options":[{"raw":"HMTL/Hindi Lesson 1\nComprehension and Summary (I)","subject":"HMTL/Hindi","lessonNum":"1","title":"HMTL/Hindi Lesson 1","desc":"Comprehension and Summary (I)","uid":"hmtl/hindi|1"},{"raw":"Math Lesson 2\nSet Language and Notations, Matrices","subject":"Math","lessonNum":"2","title":"Math Lesson 2","desc":"Set Language and Notations, Matrices","uid":"math|2"},{"raw":"AMath Lesson 2\nApplications of Integration: Area under curve","subject":"AMath","lessonNum":"2","title":"AMath Lesson 2","desc":"Applications of Integration: Area under curve","uid":"amath|2"},{"raw":"Phy Lesson 4\nThermal Properties of Matter and Thermal Processes","subject":"Phy","lessonNum":"4","title":"Phy Lesson 4","desc":"Thermal Properties of Matter and Thermal Processes","uid":"phy|4"},{"raw":"Bio Lesson 6\nChallenging Multiple-choice Questions","subject":"Bio","lessonNum":"6","title":"Bio Lesson 6","desc":"Challenging Multiple-choice Questions","uid":"bio|6"},{"raw":"Hum (Geog) Lesson 2\nTourism (Essay and DRQ)","subject":"Hum (Geog)","lessonNum":"2","title":"Hum (Geog) Lesson 2","desc":"Tourism (Essay and DRQ)","uid":"hum (geog)|2"}]},{"time":"0940 - 1120","options":[{"raw":"EL Lesson 6\nParagraph Writing","subject":"EL","lessonNum":"6","title":"EL Lesson 6","desc":"Paragraph Writing","uid":"el|6"},{"raw":"Chem Lesson 1\nPractical Revision (with QA and Planning)","subject":"Chem","lessonNum":"1","title":"Chem Lesson 1","desc":"Practical Revision (with QA and Planning)","uid":"chem|1"},{"raw":"Phy Lesson 5\nDynamics and Kinematics","subject":"Phy","lessonNum":"5","title":"Phy Lesson 5","desc":"Dynamics and Kinematics","uid":"phy|5"},{"raw":"Math Lesson 4 \nMensuration (Area, Volume, Sectors And Segments)","subject":"Math","lessonNum":"4","title":"Math Lesson 4","desc":"Mensuration (Area, Volume, Sectors And Segments)","uid":"math|4"},{"raw":"AMath Lesson 4\nDifferentiations & Its Applications (Max/Min, Increasing/Decreasing function, rate of change, tangent/normal)","subject":"AMath","lessonNum":"4","title":"AMath Lesson 4","desc":"Differentiations & Its Applications (Max/Min, Increasing/Decreasing function, rate of change, tangent/normal)","uid":"amath|4"},{"raw":"BT Lesson 1\nChallenging O-Level Qns (Gene Tech)","subject":"BT","lessonNum":"1","title":"BT Lesson 1","desc":"Challenging O-Level Qns (Gene Tech)","uid":"bt|1"},{"raw":"COMP Lesson 1\nPython Programming","subject":"COMP","lessonNum":"1","title":"COMP Lesson 1","desc":"Python Programming","uid":"comp|1"}]},{"time":"1120 - 1240","options":[{"raw":"EL Lesson 3\nSituational Writing","subject":"EL","lessonNum":"3","title":"EL Lesson 3","desc":"Situational Writing","uid":"el|3"},{"raw":"Math Lesson 5 \nProblems in Real World Contexts","subject":"Math","lessonNum":"5","title":"Math Lesson 5","desc":"Problems in Real World Contexts","uid":"math|5"},{"raw":"Phy Lesson 1\nElectromagnetism and Electromagnetic Induction","subject":"Phy","lessonNum":"1","title":"Phy Lesson 1","desc":"Electromagnetism and Electromagnetic Induction","uid":"phy|1"},{"raw":"Hum (SS) Lesson 3\nSBQ Assertion Qn","subject":"Hum (SS)","lessonNum":"3","title":"Hum (SS) Lesson 3","desc":"SBQ Assertion Qn","uid":"hum (ss)|3"},{"raw":"Chem Lesson 5\nRedox and Electrochemistry","subject":"Chem","lessonNum":"5","title":"Chem Lesson 5","desc":"Redox and Electrochemistry","uid":"chem|5"},{"raw":"ELEC Lesson 2\nSet-Reset Latches, Voltage comparators, timers and counters","subject":"ELEC","lessonNum":"2","title":"ELEC Lesson 2","desc":"Set-Reset Latches, Voltage comparators, timers and counters","uid":"elec|2"}]},{"time":"1320 - 1500","options":[{"raw":"Hum (SS) Lesson 2\nSBQ Comparison / CR","subject":"Hum (SS)","lessonNum":"2","title":"Hum (SS) Lesson 2","desc":"SBQ Comparison / CR","uid":"hum (ss)|2"},{"raw":"DS Lesson 2\nUnit 1 - Nature of Design and\nUnit 3 - Interior & Exhibition Space Design","subject":"DS","lessonNum":"2","title":"DS Lesson 2","desc":"Unit 1 - Nature of Design and Unit 3 - Interior & Exhibition Space Design","uid":"ds|2"},{"raw":"BT Lesson 2\nChallenging O-Level Qns (Biotech Applications)","subject":"BT","lessonNum":"2","title":"BT Lesson 2","desc":"Challenging O-Level Qns (Biotech Applications)","uid":"bt|2"},{"raw":"AMath Lesson 5\n- Quadratic Functions, Equations and Inequalities\n- Exponential and Logarithms Functions","subject":"AMath","lessonNum":"5","title":"AMath Lesson 5","desc":"- Quadratic Functions, Equations and Inequalities - Exponential and Logarithms Functions","uid":"amath|5"},{"raw":"Chem Lesson 4\nRate of Reaction and Energy Change","subject":"Chem","lessonNum":"4","title":"Chem Lesson 4","desc":"Rate of Reaction and Energy Change","uid":"chem|4"},{"raw":"Hum (Geog) Lesson 3\nTectonics (DRQ)","subject":"Hum (Geog)","lessonNum":"3","title":"Hum (Geog) Lesson 3","desc":"Tectonics (DRQ)","uid":"hum (geog)|3"},{"raw":"Hum (Hist) Lesson 4\nTimed practice","subject":"Hum (Hist)","lessonNum":"4","title":"Hum (Hist) Lesson 4","desc":"Timed practice","uid":"hum (hist)|4"}]}]},{"date":"2026-08-05","day":"Even Wed","sessions":[{"time":"0820 - 0920","options":[{"raw":"EL Lesson 2\nContinuous Writing: Reflective/ Hybrid","subject":"EL","lessonNum":"2","title":"EL Lesson 2","desc":"Continuous Writing: Reflective/ Hybrid","uid":"el|2"},{"raw":"Math Lesson 7\nHigher Order Thinking Questions","subject":"Math","lessonNum":"7","title":"Math Lesson 7","desc":"Higher Order Thinking Questions","uid":"math|7"},{"raw":"AMath Lesson 7\nApplications of Integration: Kinematics","subject":"AMath","lessonNum":"7","title":"AMath Lesson 7","desc":"Applications of Integration: Kinematics","uid":"amath|7"},{"raw":"Phy Lesson 3\nPractical Skills","subject":"Phy","lessonNum":"3","title":"Phy Lesson 3","desc":"Practical Skills","uid":"phy|3"},{"raw":"Bio Lesson 3\nPractical Skills","subject":"Bio","lessonNum":"3","title":"Bio Lesson 3","desc":"Practical Skills","uid":"bio|3"},{"raw":"Hum (Geog) Lesson 3\nTectonics (DRQ)","subject":"Hum (Geog)","lessonNum":"3","title":"Hum (Geog) Lesson 3","desc":"Tectonics (DRQ)","uid":"hum (geog)|3"}]},{"time":"1000 - 1140","options":[{"raw":"EL Lesson 5\nComprehension Language Use for Impact Questions","subject":"EL","lessonNum":"5","title":"EL Lesson 5","desc":"Comprehension Language Use for Impact Questions","uid":"el|5"},{"raw":"Hum (SS) Lesson 3\nSBQ Assertion Qn","subject":"Hum (SS)","lessonNum":"3","title":"Hum (SS) Lesson 3","desc":"SBQ Assertion Qn","uid":"hum (ss)|3"},{"raw":"Chem Lesson 4\nRate of Reaction and Energy Change","subject":"Chem","lessonNum":"4","title":"Chem Lesson 4","desc":"Rate of Reaction and Energy Change","uid":"chem|4"},{"raw":"Phy Lesson 2\nRadioactivity and D.C. Circuits","subject":"Phy","lessonNum":"2","title":"Phy Lesson 2","desc":"Radioactivity and D.C. Circuits","uid":"phy|2"},{"raw":"Bio Lesson 2\nNutrition and Transport in Plants","subject":"Bio","lessonNum":"2","title":"Bio Lesson 2","desc":"Nutrition and Transport in Plants","uid":"bio|2"},{"raw":"Math Lesson 6 \n- Data Handling and Analysis (include Misleading Graphs)\n- Probability","subject":"Math","lessonNum":"6","title":"Math Lesson 6","desc":"- Data Handling and Analysis (include Misleading Graphs) - Probability","uid":"math|6"},{"raw":"AMath Lesson 6\n- Further Coordinate Geometry\n- Equations of Circles","subject":"AMath","lessonNum":"6","title":"AMath Lesson 6","desc":"- Further Coordinate Geometry - Equations of Circles","uid":"amath|6"}]},{"time":"1140 - 1300","options":[{"raw":"Hum (Geog) Lesson 4\nTimed practice","subject":"Hum (Geog)","lessonNum":"4","title":"Hum (Geog) Lesson 4","desc":"Timed practice","uid":"hum (geog)|4"},{"raw":"Hum (Hist) Lesson 3\nEssay Skills","subject":"Hum (Hist)","lessonNum":"3","title":"Hum (Hist) Lesson 3","desc":"Essay Skills","uid":"hum (hist)|3"},{"raw":"Hum (SS) Lesson 4\nSRQ Explanations and Linking in PEEL paragraphs + Formation of reasons/ strategies/ suggestions","subject":"Hum (SS)","lessonNum":"4","title":"Hum (SS) Lesson 4","desc":"SRQ Explanations and Linking in PEEL paragraphs + Formation of reasons/ strategies/ suggestions","uid":"hum (ss)|4"},{"raw":"ELEC Lesson 3\nSemiconductor Diodes, Transistors \nand diodes","subject":"ELEC","lessonNum":"3","title":"ELEC Lesson 3","desc":"Semiconductor Diodes, Transistors and diodes","uid":"elec|3"},{"raw":"Chem Lesson 3\nAcids, Bases, Salts","subject":"Chem","lessonNum":"3","title":"Chem Lesson 3","desc":"Acids, Bases, Salts","uid":"chem|3"},{"raw":"Phy Lesson 5\nDynamics and Kinematics","subject":"Phy","lessonNum":"5","title":"Phy Lesson 5","desc":"Dynamics and Kinematics","uid":"phy|5"},{"raw":"Math Lesson 3 \nProperties of Circles","subject":"Math","lessonNum":"3","title":"Math Lesson 3","desc":"Properties of Circles","uid":"math|3"}]}]},{"date":"2026-08-06","day":"Even Thu","sessions":[{"time":"0900 - 1000","options":[{"raw":"HMTL/Hindi Lesson 2\nComprehension and Summary (II)","subject":"HMTL/Hindi","lessonNum":"2","title":"HMTL/Hindi Lesson 2","desc":"Comprehension and Summary (II)","uid":"hmtl/hindi|2"},{"raw":"EL Lesson 5\nComprehension Language Use for Impact Questions","subject":"EL","lessonNum":"5","title":"EL Lesson 5","desc":"Comprehension Language Use for Impact Questions","uid":"el|5"},{"raw":"Math Lesson 1\nVectors","subject":"Math","lessonNum":"1","title":"Math Lesson 1","desc":"Vectors","uid":"math|1"},{"raw":"AMath Lesson 1\nBinomial Expansions","subject":"AMath","lessonNum":"1","title":"AMath Lesson 1","desc":"Binomial Expansions","uid":"amath|1"},{"raw":"Phy Lesson 4\nThermal Properties of Matter and Thermal Processes","subject":"Phy","lessonNum":"4","title":"Phy Lesson 4","desc":"Thermal Properties of Matter and Thermal Processes","uid":"phy|4"},{"raw":"Chem Lesson 6\nAir, Ammonia, Kinetic Particle Theory","subject":"Chem","lessonNum":"6","title":"Chem Lesson 6","desc":"Air, Ammonia, Kinetic Particle Theory","uid":"chem|6"},{"raw":"Bio Lesson 4\nData-based Questions","subject":"Bio","lessonNum":"4","title":"Bio Lesson 4","desc":"Data-based Questions","uid":"bio|4"},{"raw":"Hum (Geog) Lesson 4\nTimed practice","subject":"Hum (Geog)","lessonNum":"4","title":"Hum (Geog) Lesson 4","desc":"Timed practice","uid":"hum (geog)|4"}]},{"time":"1040 - 1220","options":[{"raw":"Hum (SS) Lesson 4\nSRQ Explanations and Linking in PEEL paragraphs + Formation of reasons/ strategies/ suggestions","subject":"Hum (SS)","lessonNum":"4","title":"Hum (SS) Lesson 4","desc":"SRQ Explanations and Linking in PEEL paragraphs + Formation of reasons/ strategies/ suggestions","uid":"hum (ss)|4"},{"raw":"DS Lesson 3\nUnit 1 - Nature of Design and\nUnit 4 - Architectural Design","subject":"DS","lessonNum":"3","title":"DS Lesson 3","desc":"Unit 1 - Nature of Design and Unit 4 - Architectural Design","uid":"ds|3"},{"raw":"COMP Lesson 2\nPython Programming","subject":"COMP","lessonNum":"2","title":"COMP Lesson 2","desc":"Python Programming","uid":"comp|2"},{"raw":"Chem Lesson 1\nPractical Revision (with QA and Planning)","subject":"Chem","lessonNum":"1","title":"Chem Lesson 1","desc":"Practical Revision (with QA and Planning)","uid":"chem|1"},{"raw":"Bio Lesson 5\nPaper 2 Free Response Questions","subject":"Bio","lessonNum":"5","title":"Bio Lesson 5","desc":"Paper 2 Free Response Questions","uid":"bio|5"},{"raw":"Math Lesson 4 \nMensuration (Area, Volume, Sectors And Segments)","subject":"Math","lessonNum":"4","title":"Math Lesson 4","desc":"Mensuration (Area, Volume, Sectors And Segments)","uid":"math|4"},{"raw":"AMath Lesson 3\nTrigonometric Functions, Identities and Equations (Trigonometric Graphs, R Formulae, Using Trigonometric Functions as Models)","subject":"AMath","lessonNum":"3","title":"AMath Lesson 3","desc":"Trigonometric Functions, Identities and Equations (Trigonometric Graphs, R Formulae, Using Trigonometric Functions as Models)","uid":"amath|3"}]},{"time":"1220 - 1340","options":[{"raw":"EL Lesson 1\nContinuous Writing: Expository/ Argumentative","subject":"EL","lessonNum":"1","title":"EL Lesson 1","desc":"Continuous Writing: Expository/ Argumentative","uid":"el|1"},{"raw":"Hum (SS) Lesson 1\nSBQ HLA + Hybrid","subject":"Hum (SS)","lessonNum":"1","title":"Hum (SS) Lesson 1","desc":"SBQ HLA + Hybrid","uid":"hum (ss)|1"},{"raw":"Chem Lesson 2\nOrganic Chemistry","subject":"Chem","lessonNum":"2","title":"Chem Lesson 2","desc":"Organic Chemistry","uid":"chem|2"},{"raw":"Phy Lesson 1\nElectromagnetism and Electromagnetic Induction","subject":"Phy","lessonNum":"1","title":"Phy Lesson 1","desc":"Electromagnetism and Electromagnetic Induction","uid":"phy|1"},{"raw":"Math Lesson 5 \nProblems in Real World Contexts","subject":"Math","lessonNum":"5","title":"Math Lesson 5","desc":"Problems in Real World Contexts","uid":"math|5"},{"raw":"AMath Lesson 4\nDifferentiations & Its Applications\n(Max/Min, Increasing/Decreasing function, rate of change, tangent/normal)","subject":"AMath","lessonNum":"4","title":"AMath Lesson 4","desc":"Differentiations & Its Applications (Max/Min, Increasing/Decreasing function, rate of change, tangent/normal)","uid":"amath|4"}]},{"time":"1420 - 1600","options":[{"raw":"EL Lesson 2\nContinuous Writing: Reflective/ Hybrid","subject":"EL","lessonNum":"2","title":"EL Lesson 2","desc":"Continuous Writing: Reflective/ Hybrid","uid":"el|2"},{"raw":"Hum (Geog) Lesson 1\nGeography in Everyday Life","subject":"Hum (Geog)","lessonNum":"1","title":"Hum (Geog) Lesson 1","desc":"Geography in Everyday Life","uid":"hum (geog)|1"},{"raw":"Hum (Hist) Lesson 1\nInference and Purpose Source Based Skills","subject":"Hum (Hist)","lessonNum":"1","title":"Hum (Hist) Lesson 1","desc":"Inference and Purpose Source Based Skills","uid":"hum (hist)|1"},{"raw":"ELEC Lesson 4\nBasic Logic gates and Combination logics","subject":"ELEC","lessonNum":"4","title":"ELEC Lesson 4","desc":"Basic Logic gates and Combination logics","uid":"elec|4"},{"raw":"Chem Lesson 5\nRedox and Electrochemistry","subject":"Chem","lessonNum":"5","title":"Chem Lesson 5","desc":"Redox and Electrochemistry","uid":"chem|5"},{"raw":"Phy Lesson 2\nRadioactivity and D.C. Circuits","subject":"Phy","lessonNum":"2","title":"Phy Lesson 2","desc":"Radioactivity and D.C. Circuits","uid":"phy|2"},{"raw":"Math Lesson 6 \n- Data Handling and Analysis (include Misleading Graphs)\n- Probability","subject":"Math","lessonNum":"6","title":"Math Lesson 6","desc":"- Data Handling and Analysis (include Misleading Graphs) - Probability","uid":"math|6"},{"raw":"AMath Lesson 5\n- Quadratic Functions, Equations and Inequalities\n- Exponential and Logarithms Functions","subject":"AMath","lessonNum":"5","title":"AMath Lesson 5","desc":"- Quadratic Functions, Equations and Inequalities - Exponential and Logarithms Functions","uid":"amath|5"}]}]},{"date":"2026-08-11","day":"Odd Tue","sessions":[{"time":"0800 - 0900","options":[{"raw":"HMTL/Hindi Lesson 3\nExpository / Argumentative Writing","subject":"HMTL/Hindi","lessonNum":"3","title":"HMTL/Hindi Lesson 3","desc":"Expository / Argumentative Writing","uid":"hmtl/hindi|3"},{"raw":"Math Lesson 2\nSet Language and Notations, Matrices","subject":"Math","lessonNum":"2","title":"Math Lesson 2","desc":"Set Language and Notations, Matrices","uid":"math|2"},{"raw":"AMath Lesson 2\nApplications of Integration: Area under curve","subject":"AMath","lessonNum":"2","title":"AMath Lesson 2","desc":"Applications of Integration: Area under curve","uid":"amath|2"},{"raw":"Hum (Geog) Lesson 1\nGeography in Everyday Life","subject":"Hum (Geog)","lessonNum":"1","title":"Hum (Geog) Lesson 1","desc":"Geography in Everyday Life","uid":"hum (geog)|1"},{"raw":"Chem Lesson 6\nAir, Ammonia, Kinetic Particle Theory","subject":"Chem","lessonNum":"6","title":"Chem Lesson 6","desc":"Air, Ammonia, Kinetic Particle Theory","uid":"chem|6"},{"raw":"Bio Lesson 1\nTransport in Humans","subject":"Bio","lessonNum":"1","title":"Bio Lesson 1","desc":"Transport in Humans","uid":"bio|1"}]},{"time":"0940 - 1120","options":[{"raw":"EL Lesson 3\nSituational Writing","subject":"EL","lessonNum":"3","title":"EL Lesson 3","desc":"Situational Writing","uid":"el|3"},{"raw":"Hum (SS) Lesson 1\nSBQ HLA + Hybrid","subject":"Hum (SS)","lessonNum":"1","title":"Hum (SS) Lesson 1","desc":"SBQ HLA + Hybrid","uid":"hum (ss)|1"},{"raw":"Chem Lesson 5\nRedox and Electrochemistry","subject":"Chem","lessonNum":"5","title":"Chem Lesson 5","desc":"Redox and Electrochemistry","uid":"chem|5"},{"raw":"Phy Lesson 5\nDynamics and Kinematics","subject":"Phy","lessonNum":"5","title":"Phy Lesson 5","desc":"Dynamics and Kinematics","uid":"phy|5"},{"raw":"Bio Lesson 2\nNutrition and Transport in Plants","subject":"Bio","lessonNum":"2","title":"Bio Lesson 2","desc":"Nutrition and Transport in Plants","uid":"bio|2"},{"raw":"Math Lesson 3 \nProperties of Circles","subject":"Math","lessonNum":"3","title":"Math Lesson 3","desc":"Properties of Circles","uid":"math|3"}]},{"time":"1120 - 1240","options":[{"raw":"EL Lesson 4\nComprehension Summary Writing Skills","subject":"EL","lessonNum":"4","title":"EL Lesson 4","desc":"Comprehension Summary Writing Skills","uid":"el|4"},{"raw":"Hum (SS) Lesson 2\nSBQ Comparison / CR","subject":"Hum (SS)","lessonNum":"2","title":"Hum (SS) Lesson 2","desc":"SBQ Comparison / CR","uid":"hum (ss)|2"},{"raw":"ELEC Lesson 2\nSet-Reset Latches, Voltage comparators, timers and counters","subject":"ELEC","lessonNum":"2","title":"ELEC Lesson 2","desc":"Set-Reset Latches, Voltage comparators, timers and counters","uid":"elec|2"},{"raw":"Chem Lesson 1\nPractical Revision (with QA and Planning)","subject":"Chem","lessonNum":"1","title":"Chem Lesson 1","desc":"Practical Revision (with QA and Planning)","uid":"chem|1"},{"raw":"Phy Lesson 1\nElectromagnetism and Electromagnetic Induction","subject":"Phy","lessonNum":"1","title":"Phy Lesson 1","desc":"Electromagnetism and Electromagnetic Induction","uid":"phy|1"},{"raw":"AMath Lesson 6\n- Further Coordinate Geometry\n- Equations of Circles","subject":"AMath","lessonNum":"6","title":"AMath Lesson 6","desc":"- Further Coordinate Geometry - Equations of Circles","uid":"amath|6"}]},{"time":"1320 - 1500","options":[{"raw":"Hum (Geog) Lesson 4\nTimed practice","subject":"Hum (Geog)","lessonNum":"4","title":"Hum (Geog) Lesson 4","desc":"Timed practice","uid":"hum (geog)|4"},{"raw":"Hum (Hist) Lesson 4\nTimed practice","subject":"Hum (Hist)","lessonNum":"4","title":"Hum (Hist) Lesson 4","desc":"Timed practice","uid":"hum (hist)|4"},{"raw":"DS Lesson 1\nUnit 1 - Nature of Design and\nUnit 2 - Visual Communication Design","subject":"DS","lessonNum":"1","title":"DS Lesson 1","desc":"Unit 1 - Nature of Design and Unit 2 - Visual Communication Design","uid":"ds|1"},{"raw":"COMP Lesson 3\nPaper 1 Question Answering Techniques (PEEL)","subject":"COMP","lessonNum":"3","title":"COMP Lesson 3","desc":"Paper 1 Question Answering Techniques (PEEL)","uid":"comp|3"},{"raw":"Math Lesson 4\nMensuration (Area, Volume, Sectors And Segments)","subject":"Math","lessonNum":"4","title":"Math Lesson 4","desc":"Mensuration (Area, Volume, Sectors And Segments)","uid":"math|4"},{"raw":"AMath Lesson 3\nTrigonometric Functions, Identities and Equations (Trigonometric Graphs, R Formulae, Using Trigonometric Functions as Models)","subject":"AMath","lessonNum":"3","title":"AMath Lesson 3","desc":"Trigonometric Functions, Identities and Equations (Trigonometric Graphs, R Formulae, Using Trigonometric Functions as Models)","uid":"amath|3"},{"raw":"Chem Lesson 2\nOrganic Chemistry","subject":"Chem","lessonNum":"2","title":"Chem Lesson 2","desc":"Organic Chemistry","uid":"chem|2"}]}]},{"date":"2026-08-12","day":"Odd Wed","sessions":[{"time":"0820 - 0920","options":[{"raw":"EL Lesson 6\nParagraph Writing","subject":"EL","lessonNum":"6","title":"EL Lesson 6","desc":"Paragraph Writing","uid":"el|6"},{"raw":"Math Lesson 1\nVectors","subject":"Math","lessonNum":"1","title":"Math Lesson 1","desc":"Vectors","uid":"math|1"},{"raw":"AMath Lesson 8\nTimed Practice","subject":"AMath","lessonNum":"8","title":"AMath Lesson 8","desc":"Timed Practice","uid":"amath|8"},{"raw":"Phy Lesson 3\nPractical Skills","subject":"Phy","lessonNum":"3","title":"Phy Lesson 3","desc":"Practical Skills","uid":"phy|3"},{"raw":"Bio Lesson 6\nChallenging Multiple-choice Questions","subject":"Bio","lessonNum":"6","title":"Bio Lesson 6","desc":"Challenging Multiple-choice Questions","uid":"bio|6"},{"raw":"Hum (Geog) Lesson 2\nTourism (Essay and DRQ)","subject":"Hum (Geog)","lessonNum":"2","title":"Hum (Geog) Lesson 2","desc":"Tourism (Essay and DRQ)","uid":"hum (geog)|2"},{"raw":"ELEC Lesson 1\nOperational amplifiers","subject":"ELEC","lessonNum":"1","title":"ELEC Lesson 1","desc":"Operational amplifiers","uid":"elec|1"}]},{"time":"1000 - 1140","options":[{"raw":"Hum (Geog) Lesson 3\nTectonics (DRQ)","subject":"Hum (Geog)","lessonNum":"3","title":"Hum (Geog) Lesson 3","desc":"Tectonics (DRQ)","uid":"hum (geog)|3"},{"raw":"Hum (Hist) Lesson 3\nEssay Skills","subject":"Hum (Hist)","lessonNum":"3","title":"Hum (Hist) Lesson 3","desc":"Essay Skills","uid":"hum (hist)|3"},{"raw":"Hum (SS) Lesson 3\nSBQ Assertion Qn","subject":"Hum (SS)","lessonNum":"3","title":"Hum (SS) Lesson 3","desc":"SBQ Assertion Qn","uid":"hum (ss)|3"},{"raw":"Chem Lesson 3\nAcids, Bases, Salts","subject":"Chem","lessonNum":"3","title":"Chem Lesson 3","desc":"Acids, Bases, Salts","uid":"chem|3"},{"raw":"Math Lesson 5 \nProblems in Real World Contexts","subject":"Math","lessonNum":"5","title":"Math Lesson 5","desc":"Problems in Real World Contexts","uid":"math|5"},{"raw":"AMath Lesson 4 \nDifferentiations & Its Applications (Max/Min, Increasing/Decreasing function, rate of change, tangent/normal)","subject":"AMath","lessonNum":"4","title":"AMath Lesson 4","desc":"Differentiations & Its Applications (Max/Min, Increasing/Decreasing function, rate of change, tangent/normal)","uid":"amath|4"}]},{"time":"1140 - 1300","options":[{"raw":"EL Lesson 2\nContinuous Writing: Reflective/ Hybrid","subject":"EL","lessonNum":"2","title":"EL Lesson 2","desc":"Continuous Writing: Reflective/ Hybrid","uid":"el|2"},{"raw":"Hum (SS) Lesson 4\nSRQ Explanations and Linking in PEEL paragraphs + Formation of reasons/ strategies/ suggestions","subject":"Hum (SS)","lessonNum":"4","title":"Hum (SS) Lesson 4","desc":"SRQ Explanations and Linking in PEEL paragraphs + Formation of reasons/ strategies/ suggestions","uid":"hum (ss)|4"},{"raw":"DS Lesson 2\nUnit 1 - Nature of Design and\nUnit 3 - Interior & Exhibition Space Design","subject":"DS","lessonNum":"2","title":"DS Lesson 2","desc":"Unit 1 - Nature of Design and Unit 3 - Interior & Exhibition Space Design","uid":"ds|2"},{"raw":"BT Lesson 2\nChallenging O-Level Qns (Biotech Applications)","subject":"BT","lessonNum":"2","title":"BT Lesson 2","desc":"Challenging O-Level Qns (Biotech Applications)","uid":"bt|2"},{"raw":"COMP Lesson 2\nPython Programming","subject":"COMP","lessonNum":"2","title":"COMP Lesson 2","desc":"Python Programming","uid":"comp|2"},{"raw":"Chem Lesson 4\nRate of Reaction & Energy Change","subject":"Chem","lessonNum":"4","title":"Chem Lesson 4","desc":"Rate of Reaction & Energy Change","uid":"chem|4"},{"raw":"Phy Lesson 2\nRadioactivity and D.C. Circuits","subject":"Phy","lessonNum":"2","title":"Phy Lesson 2","desc":"Radioactivity and D.C. Circuits","uid":"phy|2"},{"raw":"Bio Lesson 3\nPractical Skills","subject":"Bio","lessonNum":"3","title":"Bio Lesson 3","desc":"Practical Skills","uid":"bio|3"}]}]},{"date":"2026-08-13","day":"Odd Thu","sessions":[{"time":"0900 - 1000","options":[{"raw":"EL Lesson 6\nParagraph Writing","subject":"EL","lessonNum":"6","title":"EL Lesson 6","desc":"Paragraph Writing","uid":"el|6"},{"raw":"Math Lesson 7\nHigher Order Thinking Questions","subject":"Math","lessonNum":"7","title":"Math Lesson 7","desc":"Higher Order Thinking Questions","uid":"math|7"},{"raw":"AMath Lesson 1\nBinomial Expansions","subject":"AMath","lessonNum":"1","title":"AMath Lesson 1","desc":"Binomial Expansions","uid":"amath|1"},{"raw":"Hum (Geog) Lesson 3\nTectonics (DRQ)","subject":"Hum (Geog)","lessonNum":"3","title":"Hum (Geog) Lesson 3","desc":"Tectonics (DRQ)","uid":"hum (geog)|3"},{"raw":"Chem Lesson 4\nRate of Reaction and Energy Change","subject":"Chem","lessonNum":"4","title":"Chem Lesson 4","desc":"Rate of Reaction and Energy Change","uid":"chem|4"},{"raw":"ELEC Lesson 1\nOperational amplifiers","subject":"ELEC","lessonNum":"1","title":"ELEC Lesson 1","desc":"Operational amplifiers","uid":"elec|1"}]},{"time":"1040 - 1220","options":[{"raw":"EL Lesson 3\nSituational Writing","subject":"EL","lessonNum":"3","title":"EL Lesson 3","desc":"Situational Writing","uid":"el|3"},{"raw":"Hum (SS) Lesson 1\nSBQ HLA + Hybrid","subject":"Hum (SS)","lessonNum":"1","title":"Hum (SS) Lesson 1","desc":"SBQ HLA + Hybrid","uid":"hum (ss)|1"},{"raw":"Chem Lesson 2\nOrganic Chemistry","subject":"Chem","lessonNum":"2","title":"Chem Lesson 2","desc":"Organic Chemistry","uid":"chem|2"},{"raw":"Phy Lesson 5\nDynamics and Kinematics","subject":"Phy","lessonNum":"5","title":"Phy Lesson 5","desc":"Dynamics and Kinematics","uid":"phy|5"},{"raw":"Math Lesson 6 \n- Data Handling and Analysis (include Misleading Graphs)\n- Probability","subject":"Math","lessonNum":"6","title":"Math Lesson 6","desc":"- Data Handling and Analysis (include Misleading Graphs) - Probability","uid":"math|6"},{"raw":"AMath Lesson 7\nApplications of Integration: Kinematics","subject":"AMath","lessonNum":"7","title":"AMath Lesson 7","desc":"Applications of Integration: Kinematics","uid":"amath|7"}]},{"time":"1220 - 1340","options":[{"raw":"Hum (Geog) Lesson 2\nTourism (Essay and DRQ)","subject":"Hum (Geog)","lessonNum":"2","title":"Hum (Geog) Lesson 2","desc":"Tourism (Essay and DRQ)","uid":"hum (geog)|2"},{"raw":"Hum (Hist) Lesson 1\nInference and Purpose Source Based Skills","subject":"Hum (Hist)","lessonNum":"1","title":"Hum (Hist) Lesson 1","desc":"Inference and Purpose Source Based Skills","uid":"hum (hist)|1"},{"raw":"Chem Lesson 3\nAcids, Bases, Salts","subject":"Chem","lessonNum":"3","title":"Chem Lesson 3","desc":"Acids, Bases, Salts","uid":"chem|3"},{"raw":"DS Lesson 3\nUnit 1 - Nature of Design and\nUnit 4 - Architectural Design","subject":"DS","lessonNum":"3","title":"DS Lesson 3","desc":"Unit 1 - Nature of Design and Unit 4 - Architectural Design","uid":"ds|3"},{"raw":"COMP Lesson 3\nPaper 1 Question Answering Techniques (PEEL)","subject":"COMP","lessonNum":"3","title":"COMP Lesson 3","desc":"Paper 1 Question Answering Techniques (PEEL)","uid":"comp|3"},{"raw":"Phy Lesson 4\nThermal Properties of Matter and Thermal Processes","subject":"Phy","lessonNum":"4","title":"Phy Lesson 4","desc":"Thermal Properties of Matter and Thermal Processes","uid":"phy|4"},{"raw":"Bio Lesson 4\nData-based Questions","subject":"Bio","lessonNum":"4","title":"Bio Lesson 4","desc":"Data-based Questions","uid":"bio|4"},{"raw":"Math Lesson 2\nSet Language and Notations, Matrices","subject":"Math","lessonNum":"2","title":"Math Lesson 2","desc":"Set Language and Notations, Matrices","uid":"math|2"}]},{"time":"1420 - 1600","options":[{"raw":"EL Lesson 1\nContinuous Writing: Expository/ Argumentative","subject":"EL","lessonNum":"1","title":"EL Lesson 1","desc":"Continuous Writing: Expository/ Argumentative","uid":"el|1"},{"raw":"Hum (SS) Lesson 3\nSBQ Assertion Qn","subject":"Hum (SS)","lessonNum":"3","title":"Hum (SS) Lesson 3","desc":"SBQ Assertion Qn","uid":"hum (ss)|3"},{"raw":"BT Lesson 1\nChallenging O-Level Qns (Gene Tech)","subject":"BT","lessonNum":"1","title":"BT Lesson 1","desc":"Challenging O-Level Qns (Gene Tech)","uid":"bt|1"},{"raw":"ELEC Lesson 4\nBasic Logic gates and Combination logics","subject":"ELEC","lessonNum":"4","title":"ELEC Lesson 4","desc":"Basic Logic gates and Combination logics","uid":"elec|4"},{"raw":"Chem Lesson 5\nRedox and Electrochemistry","subject":"Chem","lessonNum":"5","title":"Chem Lesson 5","desc":"Redox and Electrochemistry","uid":"chem|5"},{"raw":"AMath Lesson 6\n- Further Coordinate Geometry\n- Equations of Circles","subject":"AMath","lessonNum":"6","title":"AMath Lesson 6","desc":"- Further Coordinate Geometry - Equations of Circles","uid":"amath|6"}]}]},{"date":"2026-08-14","day":"Odd Fri","sessions":[{"time":"0800 - 0900","options":[{"raw":"EL Lesson 4\nComprehension Summary Writing Skills","subject":"EL","lessonNum":"4","title":"EL Lesson 4","desc":"Comprehension Summary Writing Skills","uid":"el|4"},{"raw":"Math Lesson 8\nTimed Practice","subject":"Math","lessonNum":"8","title":"Math Lesson 8","desc":"Timed Practice","uid":"math|8"},{"raw":"AMath Lesson 7\nApplications of Integration: Kinematics","subject":"AMath","lessonNum":"7","title":"AMath Lesson 7","desc":"Applications of Integration: Kinematics","uid":"amath|7"},{"raw":"Phy Lesson 4\nThermal Properties of Matter and Thermal Processes","subject":"Phy","lessonNum":"4","title":"Phy Lesson 4","desc":"Thermal Properties of Matter and Thermal Processes","uid":"phy|4"},{"raw":"Hum (Geog) Lesson 4\nTimed Practice","subject":"Hum (Geog)","lessonNum":"4","title":"Hum (Geog) Lesson 4","desc":"Timed Practice","uid":"hum (geog)|4"},{"raw":"Bio Lesson 5\nPaper 2 Free Response Questions","subject":"Bio","lessonNum":"5","title":"Bio Lesson 5","desc":"Paper 2 Free Response Questions","uid":"bio|5"}]},{"time":"0940 - 1120","options":[{"raw":"Hum (SS) Lesson 2\nSBQ Comparison / CR","subject":"Hum (SS)","lessonNum":"2","title":"Hum (SS) Lesson 2","desc":"SBQ Comparison / CR","uid":"hum (ss)|2"},{"raw":"Chem Lesson 6\nAir, Ammonia, Kinetic Particle Theory","subject":"Chem","lessonNum":"6","title":"Chem Lesson 6","desc":"Air, Ammonia, Kinetic Particle Theory","uid":"chem|6"},{"raw":"Hum (Geog) Lesson 1\nGeography in Everyday Life","subject":"Hum (Geog)","lessonNum":"1","title":"Hum (Geog) Lesson 1","desc":"Geography in Everyday Life","uid":"hum (geog)|1"},{"raw":"Hum (Hist) Lesson 2\nReliability, Utility and Surprise Source Based Skills","subject":"Hum (Hist)","lessonNum":"2","title":"Hum (Hist) Lesson 2","desc":"Reliability, Utility and Surprise Source Based Skills","uid":"hum (hist)|2"},{"raw":"Math Lesson 7\nHigher Order Thinking Questions","subject":"Math","lessonNum":"7","title":"Math Lesson 7","desc":"Higher Order Thinking Questions","uid":"math|7"},{"raw":"AMath Lesson 2\nApplications of Integration: Area under curv","subject":"AMath","lessonNum":"2","title":"AMath Lesson 2","desc":"Applications of Integration: Area under curv","uid":"amath|2"}]},{"time":"1120 - 1240","options":[{"raw":"EL Lesson 5\nComprehension Language Use for Impact Questions","subject":"EL","lessonNum":"5","title":"EL Lesson 5","desc":"Comprehension Language Use for Impact Questions","uid":"el|5"},{"raw":"Phy Lesson 3\nPractical Skills","subject":"Phy","lessonNum":"3","title":"Phy Lesson 3","desc":"Practical Skills","uid":"phy|3"},{"raw":"AMath Lesson 5\n- Quadratic Functions, Equations and Inequalities\n- Exponential and Logarithms Functions","subject":"AMath","lessonNum":"5","title":"AMath Lesson 5","desc":"- Quadratic Functions, Equations and Inequalities - Exponential and Logarithms Functions","uid":"amath|5"},{"raw":"Hum (SS) Lesson 4\nSRQ Explanations and Linking in PEEL paragraphs + Formation of reasons/ strategies/ suggestions","subject":"Hum (SS)","lessonNum":"4","title":"Hum (SS) Lesson 4","desc":"SRQ Explanations and Linking in PEEL paragraphs + Formation of reasons/ strategies/ suggestions","uid":"hum (ss)|4"},{"raw":"ELEC Lesson 3\nSemiconductor Diodes, Transistors and diodes","subject":"ELEC","lessonNum":"3","title":"ELEC Lesson 3","desc":"Semiconductor Diodes, Transistors and diodes","uid":"elec|3"},{"raw":"Chem Lesson 1\nPractical Revision (with QA and Planning)","subject":"Chem","lessonNum":"1","title":"Chem Lesson 1","desc":"Practical Revision (with QA and Planning)","uid":"chem|1"}]}]}];
@@ -859,18 +952,25 @@ SCHEDULE.forEach(day => {
 
 let optDesired = new Set();
 let optTab = 'pick';
-let lastOptResult = null; // { matched: Map(uid -> {date,time}), unmatched: [uid,...] }
+let optCombos = [];       // array of { matched: Map(uid -> {date,time}), unmatched: [uid,...] }
+let optComboIndex = 0;
+let optComboTruncated = false; // true if some clash cluster was too big to fully enumerate
+let optAppliedUids = new Set(); // uids currently sitting in `selected` because the optimizer put them there
 
-function findMaxSchedule(uids){
-  // adjacency: uid -> [slotKey,...]
-  const adjacency = {};
-  uids.forEach(uid => {
-    const lesson = LESSON_INDEX[uid];
-    adjacency[uid] = lesson ? lesson.occurrences.map(o => o.date + '|' + o.time) : [];
-  });
+async function saveOptimizerState(){
+  try{ await window.storage.set('optimizer-applied-2026', JSON.stringify([...optAppliedUids]), false); }
+  catch(e){ /* not critical — worst case a stale entry needs manual unpicking next session */ }
+}
+async function loadOptimizerState(){
+  try{
+    const res = await window.storage.get('optimizer-applied-2026', false);
+    if (res && res.value) optAppliedUids = new Set(JSON.parse(res.value).filter(u => LESSON_INDEX[u]));
+  } catch(e){ /* no prior optimizer runs — perfectly normal */ }
+}
 
+// Kuhn's augmenting-path algorithm: exact maximum bipartite matching.
+function maxMatching(uids, adjacency){
   const matchRight = {}; // slotKey -> uid
-
   function tryKuhn(u, visited){
     for (const v of adjacency[u]){
       if (visited.has(v)) continue;
@@ -882,21 +982,154 @@ function findMaxSchedule(uids){
     }
     return false;
   }
-
-  // Augment in order of fewest available slots first — doesn't change the
-  // guaranteed-maximum result (Kuhn's algorithm finds the true maximum
-  // regardless of order) but tends to produce tidier, more intuitive picks.
   const ordered = [...uids].sort((a,b) => (adjacency[a]?.length||0) - (adjacency[b]?.length||0));
   ordered.forEach(u => tryKuhn(u, new Set()));
+  return matchRight;
+}
 
-  const matched = new Map();
-  Object.keys(matchRight).forEach(slotKey => {
-    const uid = matchRight[slotKey];
-    const [date, time] = slotKey.split('|');
-    matched.set(uid, {date, time});
+// ---------------------------------------------------------------------------
+// "Show all possible combinations"
+//
+// A brute-force sweep over every desired lesson's every run explodes
+// instantly (4 runs ^ 28 lessons). Instead we exploit structure: split the
+// desired lessons + their slots into connected components — a lesson only
+// "competes" with another if they share a slot, directly or transitively.
+// A component with just one lesson has no real decision to make (any of its
+// runs is equally fine for feasibility), so we default it to its earliest
+// run. A component with 2+ lessons is where genuine trade-offs live — which
+// lesson gets dropped, or which lesson takes which slot — so we brute-force
+// every valid assignment that hits that component's own maximum, then
+// combine components with a capped Cartesian product. This finds the true
+// set of best-possible combinations without touching the astronomical full
+// search space.
+// ---------------------------------------------------------------------------
+
+const OPT_COMBO_CAP = 40;           // max combinations we'll ever show
+const OPT_PER_COMPONENT_CAP = 12;   // max distinct resolutions kept per clash cluster
+const OPT_SEARCH_NODE_CAP = 150000; // safety valve on the brute-force search itself
+
+function buildAdjacency(uids){
+  const adjacency = {};
+  uids.forEach(uid => {
+    const lesson = LESSON_INDEX[uid];
+    adjacency[uid] = lesson ? lesson.occurrences.map(o => o.date + '|' + o.time) : [];
   });
-  const unmatched = uids.filter(uid => !matched.has(uid));
-  return { matched, unmatched };
+  return adjacency;
+}
+
+function findComponents(uids, adjacency){
+  const slotToUids = {};
+  uids.forEach(uid => adjacency[uid].forEach(slot => {
+    (slotToUids[slot] || (slotToUids[slot] = [])).push(uid);
+  }));
+  const visited = new Set();
+  const components = [];
+  uids.forEach(startUid => {
+    if (visited.has(startUid)) return;
+    const compUids = [];
+    const queue = [startUid];
+    visited.add(startUid);
+    while (queue.length){
+      const u = queue.shift();
+      compUids.push(u);
+      adjacency[u].forEach(slot => {
+        (slotToUids[slot] || []).forEach(u2 => {
+          if (!visited.has(u2)){ visited.add(u2); queue.push(u2); }
+        });
+      });
+    }
+    components.push(compUids);
+  });
+  return components;
+}
+
+// Enumerate every assignment (uid -> slot) for a component that achieves
+// exactly `targetSize` matched lessons, capped at OPT_PER_COMPONENT_CAP, with
+// a node-budget safety valve for pathologically large clash clusters (falls
+// back to a single canonical solution if the budget runs out).
+function enumerateComponent(compUids, adjacency, targetSize){
+  const results = [];
+  let nodesVisited = 0;
+  let budgetExceeded = false;
+  const n = compUids.length;
+
+  function backtrack(i, usedSlots, assignment, count){
+    if (results.length >= OPT_PER_COMPONENT_CAP) return;
+    nodesVisited++;
+    if (nodesVisited > OPT_SEARCH_NODE_CAP){ budgetExceeded = true; return; }
+    if (i === n){
+      if (count === targetSize) results.push({...assignment});
+      return;
+    }
+    const uid = compUids[i];
+    for (const slot of adjacency[uid]){
+      if (usedSlots.has(slot)) continue;
+      usedSlots.add(slot);
+      assignment[uid] = slot;
+      backtrack(i+1, usedSlots, assignment, count+1);
+      usedSlots.delete(slot);
+      delete assignment[uid];
+      if (results.length >= OPT_PER_COMPONENT_CAP || budgetExceeded) return;
+    }
+    const remaining = n - i - 1;
+    if (count + remaining >= targetSize){
+      backtrack(i+1, usedSlots, assignment, count);
+    }
+  }
+  backtrack(0, new Set(), {}, 0);
+
+  if (budgetExceeded || results.length === 0){
+    const matchRight = maxMatching(compUids, adjacency);
+    const canonical = {};
+    Object.keys(matchRight).forEach(slot => { canonical[matchRight[slot]] = slot; });
+    return { options: [canonical], truncated: true };
+  }
+  return { options: results, truncated: results.length >= OPT_PER_COMPONENT_CAP };
+}
+
+function generateCombinations(uids){
+  const adjacency = buildAdjacency(uids);
+  const components = findComponents(uids, adjacency);
+  let truncated = false;
+
+  const perComponentOptions = components.map(compUids => {
+    if (compUids.length === 1){
+      const uid = compUids[0];
+      const slots = adjacency[uid];
+      if (slots.length === 0) return [{}];
+      const earliest = [...slots].sort()[0];
+      return [{ [uid]: earliest }];
+    }
+    const matchRight = maxMatching(compUids, adjacency);
+    const targetSize = Object.keys(matchRight).length;
+    const { options, truncated: t } = enumerateComponent(compUids, adjacency, targetSize);
+    if (t) truncated = true;
+    return options;
+  });
+
+  let combos = [{}];
+  for (const options of perComponentOptions){
+    const next = [];
+    outer:
+    for (const base of combos){
+      for (const opt of options){
+        if (next.length >= OPT_COMBO_CAP){ truncated = true; break outer; }
+        next.push({...base, ...opt});
+      }
+    }
+    combos = next;
+  }
+
+  const combosOut = combos.map(assignment => {
+    const matched = new Map();
+    Object.keys(assignment).forEach(uid => {
+      const [date, time] = assignment[uid].split('|');
+      matched.set(uid, {date, time});
+    });
+    const unmatched = uids.filter(uid => !matched.has(uid));
+    return { matched, unmatched };
+  });
+  return { combos: combosOut, truncated };
 }
 
 function renderOptCount(){
@@ -967,12 +1200,32 @@ function renderOptimizerPickList(){
   });
 }
 
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
 function renderOptimizerResults(){
   const body = document.getElementById('optimizerBody');
   body.innerHTML = '';
-  if (!lastOptResult){ return; }
+  const nav = document.getElementById('optComboNav');
+  const note = document.getElementById('optComboNote');
+  if (optCombos.length === 0){ nav.style.display = 'none'; note.textContent = ''; return; }
 
-  const { matched, unmatched } = lastOptResult;
+  const combo = optCombos[optComboIndex];
+  const { matched, unmatched } = combo;
+
+  nav.style.display = optCombos.length > 1 ? 'flex' : 'none';
+  document.getElementById('optComboLabel').textContent = `Combination ${optComboIndex + 1} of ${optCombos.length}`;
+  document.getElementById('optComboPrev').disabled = optComboIndex === 0;
+  document.getElementById('optComboNext').disabled = optComboIndex === optCombos.length - 1;
+  note.textContent = optCombos.length > 1
+    ? 'Every combination shown schedules the same maximum number of lessons — they differ only in which clashing lessons get which slot (or get dropped). Browse to pick the arrangement you like best.'
+    : (optComboTruncated ? 'One clash cluster in your picks was too large to fully enumerate, so a single best resolution is shown for it.' : '');
+
   const wrap = document.createElement('div');
   wrap.className = 'opt-results';
 
@@ -1013,18 +1266,20 @@ function switchOptTab(tab){
   document.getElementById('optResultTab').classList.toggle('active', tab === 'result');
   document.getElementById('optCountStrip').style.display = tab === 'pick' ? 'flex' : 'none';
   document.getElementById('optimizerHint').style.display = tab === 'pick' ? '' : 'none';
+  if (tab !== 'result') document.getElementById('optComboNav').style.display = 'none';
   const runBtn = document.getElementById('optRun');
   const clearBtn = document.getElementById('optClearPicks');
   if (tab === 'pick'){
+    document.getElementById('optComboNote').textContent = '';
     renderOptimizerPickList();
-    runBtn.textContent = 'Find best schedule →';
+    runBtn.textContent = 'Find best schedules →';
     runBtn.onclick = handleOptRun;
     clearBtn.textContent = 'Clear picks';
     clearBtn.style.display = '';
     clearBtn.onclick = () => { optDesired = new Set(); renderOptimizerPickList(); renderOptCount(); };
   } else {
     renderOptimizerResults();
-    runBtn.textContent = 'Apply to My Plan';
+    runBtn.textContent = 'Apply this combination';
     runBtn.onclick = handleOptApply;
     clearBtn.textContent = '← Back to picks';
     clearBtn.style.display = '';
@@ -1034,24 +1289,41 @@ function switchOptTab(tab){
 
 function handleOptRun(){
   if (optDesired.size === 0) return;
-  lastOptResult = findMaxSchedule([...optDesired]);
+  const { combos, truncated } = generateCombinations([...optDesired]);
+  optCombos = combos;
+  optComboIndex = 0;
+  optComboTruncated = truncated;
   switchOptTab('result');
 }
 
 function handleOptApply(){
-  if (!lastOptResult) return;
-  lastOptResult.matched.forEach((slot, uid) => {
+  if (optCombos.length === 0) return;
+  const combo = optCombos[optComboIndex];
+  // Fully replace the optimizer's last contribution to the plan: drop every
+  // uid it previously placed (whether or not it's still desired), THEN write
+  // the new matches. Without this, unticking a lesson and re-running would
+  // leave the old pick stranded in the plan forever.
+  optAppliedUids.forEach(uid => { delete selected[uid]; });
+  combo.matched.forEach((slot, uid) => {
     const lesson = LESSON_INDEX[uid];
     selected[uid] = { date: slot.date, time: slot.time, title: lesson.title, desc: lesson.desc, subject: lesson.subject, uid };
   });
+  optAppliedUids = new Set(combo.matched.keys());
   saveSelections();
+  saveOptimizerState();
   render();
   closeOptimizerModal();
+  toast(`Applied — ${combo.matched.size} lesson${combo.matched.size===1?'':'s'} scheduled`);
 }
 
 const optimizerModal = document.getElementById('optimizerModal');
 const optimizerBackdrop = document.getElementById('optimizerBackdrop');
 function openOptimizerModal(){
+  // Ground the checklist in what's actually committed to the plan right now,
+  // not leftover in-memory ticks from a session that was never applied.
+  optDesired = new Set(optAppliedUids);
+  optCombos = [];
+  optComboIndex = 0;
   switchOptTab('pick');
   renderOptCount();
   optimizerModal.classList.add('open');
@@ -1064,8 +1336,138 @@ function closeOptimizerModal(){
 document.getElementById('optimizerBtn').addEventListener('click', openOptimizerModal);
 document.getElementById('closeOptimizer').addEventListener('click', closeOptimizerModal);
 document.getElementById('optPickTab').addEventListener('click', () => switchOptTab('pick'));
-document.getElementById('optResultTab').addEventListener('click', () => { if (lastOptResult) switchOptTab('result'); });
+document.getElementById('optResultTab').addEventListener('click', () => { if (optCombos.length) switchOptTab('result'); });
+document.getElementById('optComboPrev').addEventListener('click', () => { if (optComboIndex > 0){ optComboIndex--; renderOptimizerResults(); } });
+document.getElementById('optComboNext').addEventListener('click', () => { if (optComboIndex < optCombos.length - 1){ optComboIndex++; renderOptimizerResults(); } });
 optimizerBackdrop.addEventListener('click', closeOptimizerModal);
+
+// ---------------------------------------------------------------------------
+// Saved Plans — named snapshots of `selected`, stored independently of the
+// live plan so several candidate schedules can be kept and switched between.
+// ---------------------------------------------------------------------------
+
+async function listSavedPlans(){
+  try{
+    const res = await window.storage.list('saved-plan:', false);
+    if (!res || !res.keys || res.keys.length === 0) return [];
+    const items = await Promise.all(res.keys.map(async key => {
+      try{
+        const r = await window.storage.get(key, false);
+        if (!r || !r.value) return null;
+        const data = JSON.parse(r.value);
+        return { key, name: data.name, selected: data.selected || {}, savedAt: data.savedAt || 0 };
+      } catch(e){ return null; }
+    }));
+    return items.filter(Boolean).sort((a,b) => b.savedAt - a.savedAt);
+  } catch(e){ return []; }
+}
+
+function planLessonCount(planSelected){
+  return Object.keys(planSelected || {}).length;
+}
+
+async function savePlanAs(name){
+  if (planLessonCount(selected) === 0){ toast("Your plan is empty — nothing to save yet"); return; }
+  const key = 'saved-plan:' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
+  const data = { name: name && name.trim() ? name.trim() : 'Untitled plan', selected: {...selected}, savedAt: Date.now() };
+  try{ await window.storage.set(key, JSON.stringify(data), false); toast(`Saved "${data.name}"`); }
+  catch(e){ toast('Could not save — try again'); }
+  await renderPlansList();
+}
+
+async function loadSavedPlanInto(key, name){
+  try{
+    const r = await window.storage.get(key, false);
+    if (!r || !r.value) return;
+    const data = JSON.parse(r.value);
+    selected = {...(data.selected || {})};
+    // Provenance of a loaded plan's entries is unknown, so stop the optimizer
+    // from treating any of them as "mine to delete" on its next Apply.
+    optAppliedUids = new Set();
+    await saveSelections();
+    await saveOptimizerState();
+    render();
+    toast(`Loaded "${name}"`);
+  } catch(e){ toast('Could not load that plan'); }
+}
+
+async function deleteSavedPlan(key){
+  try{ await window.storage.delete(key, false); } catch(e){ /* already gone */ }
+  await renderPlansList();
+}
+
+async function renderPlansList(){
+  const list = document.getElementById('plansList');
+  const plans = await listSavedPlans();
+  list.innerHTML = '';
+  if (plans.length === 0){
+    list.innerHTML = '<div class="plans-empty">No saved plans yet — save your current plan above to keep a snapshot you can come back to.</div>';
+    return;
+  }
+  plans.forEach(plan => {
+    const row = document.createElement('div');
+    row.className = 'plan-row';
+
+    const txt = document.createElement('div');
+    txt.className = 'txt';
+    const pname = document.createElement('p');
+    pname.className = 'pname';
+    pname.textContent = plan.name;
+    const pmeta = document.createElement('p');
+    pmeta.className = 'pmeta';
+    const d = plan.savedAt ? new Date(plan.savedAt) : null;
+    pmeta.textContent = `${planLessonCount(plan.selected)} lessons${d ? ' · saved ' + d.toLocaleDateString() : ''}`;
+    txt.appendChild(pname);
+    txt.appendChild(pmeta);
+
+    const loadBtn = document.createElement('button');
+    loadBtn.className = 'pbtn primary';
+    loadBtn.textContent = 'Load';
+    loadBtn.addEventListener('click', () => {
+      if (confirm(`Load "${plan.name}"? This replaces your current plan.`)){
+        loadSavedPlanInto(plan.key, plan.name);
+        closePlansModal();
+      }
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'pbtn danger';
+    delBtn.textContent = 'Delete';
+    delBtn.addEventListener('click', () => {
+      if (confirm(`Delete saved plan "${plan.name}"? This can't be undone.`)) deleteSavedPlan(plan.key);
+    });
+
+    row.appendChild(txt);
+    row.appendChild(loadBtn);
+    row.appendChild(delBtn);
+    list.appendChild(row);
+  });
+}
+
+const plansModal = document.getElementById('plansModal');
+const plansBackdrop = document.getElementById('plansBackdrop');
+function openPlansModal(){
+  document.getElementById('planNameInput').value = '';
+  document.getElementById('plansList').innerHTML = '<div class="plans-empty">Loading…</div>';
+  renderPlansList();
+  plansModal.classList.add('open');
+  plansBackdrop.classList.add('show');
+}
+function closePlansModal(){
+  plansModal.classList.remove('open');
+  plansBackdrop.classList.remove('show');
+}
+document.getElementById('plansBtn').addEventListener('click', openPlansModal);
+document.getElementById('closePlans').addEventListener('click', closePlansModal);
+plansBackdrop.addEventListener('click', closePlansModal);
+document.getElementById('planSaveBtn').addEventListener('click', () => {
+  const input = document.getElementById('planNameInput');
+  savePlanAs(input.value);
+  input.value = '';
+});
+document.getElementById('planNameInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('planSaveBtn').click();
+});
 
 function matchesQuery(lesson, query){
   if (!query) return true;
@@ -1346,6 +1748,7 @@ loadSubjects().then(() => {
   renderLegend();
   renderSubjectChips();
   loadSelections();
+  loadOptimizerState();
 });
 </script>
 </body>
